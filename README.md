@@ -1,5 +1,8 @@
 # Amazing Box 2 for Linux(Ubuntu) and Windows 10/11
 
+<img width="653" height="571" alt="image" src="https://github.com/user-attachments/assets/15e03dba-bcfa-4499-a09d-edb80ad3411b" />
+
+
 Open-source tool for the **Amazing Box 2** embroidery card reader/writer that work without the original Windows driver. Export your designs from whatever software you use to make them as `.PES` designs and write them to a Brother-compatible card (Baby Lock, Bernina Deco, Brother, Simplicity, Viking 1+, Rose 605 type cards) Via the Amazing Box II. 
 
 Despite the Amazing Box ii having 4 card slots, I have only tested slot 1. This is only because I don't have access to any other cards or the original drivers for the device. **If you have a dump of the original disk containing the drivers, Please upload it to Archive.org. it would be a HUGE help in preserving this thing and machines that rely on its card slots.** 
