@@ -23,12 +23,12 @@ Everything here was reverse-engineered from the vendor's `amazingboxii.exe` with
 ### Linux (Mint / Ubuntu / Debian)
 
 ```sh
-./install.sh                # installs python3-tk, python3-usb and a udev rule
-# unplug and replug the box
+./install.sh
 python3 abox_gui.py
 ```
 
-The udev rule is `SUBSYSTEM=="usb", ATTR{idVendor}=="0dc0", ATTR{idProduct}=="0012", MODE="0666"`. The box must not be attached to a virtual machine.
+The udev rule is `SUBSYSTEM=="usb", ATTR{idVendor}=="0dc0", ATTR{idProduct}=="0012", MODE="0666"`. The box must not be attached to a virtual machine as it prevents the software from talking to it. Install.sh installs python3-tk, python3-usb and a udev rule
+ unplug and replug the box before running the GUI.
 
 ### Windows 10/11
 
