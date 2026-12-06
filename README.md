@@ -37,7 +37,7 @@ The udev rule is `SUBSYSTEM=="usb", ATTR{idVendor}=="0dc0", ATTR{idProduct}=="00
 
 ### Windows 10/11
 
-The box has no Windows driver, so it needs the generic WinUSB driver once:
+The box has no modern Windows driver, so it needs the generic WinUSB driver once:
 
 1. Install Python 3.9+ from python.org (tick *Add python.exe to PATH*).
 2. Run `setup_windows.bat` (installs `pyusb` and `libusb-package`).
