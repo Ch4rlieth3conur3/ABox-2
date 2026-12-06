@@ -17,8 +17,8 @@ Everything here was reverse-engineered from the vendor's `amazingboxii.exe` and 
 | Erase and write, with read-back verification | Verified on hardware |
 | Build a complete card image from `.PES` files | Verified: the layout rebuilds a real card byte for byte |
 | Writing PES designs to a card and sewing them | Works on the author's machine (one setup); reports from other machines welcome |
-| Linux (Mint 22 tested) Windows (Windows 10 tested)| Works |
-| Windows (Windows 10 tested) | Works. Occasional communication issues. Unplug and replug the box without closing the software and rediagnose if this happens. The box may appear on its own.|
+| Linux (Mint 22 tested) | Works |
+| Windows (Windows 10 tested) | Works. Occasional communication issues. Unplug and replug the box without closing the software and rediagnose if this happens. The box may appear on its own. Windows 11 appears to have issues.|
 | Card family with 528-byte pages (Janome, Elna, ...) | Not supported |
 | Slots 2 to 4 | Written to follow the vendor protocol, untested (I only have acess to a slot 1 card) |
 
