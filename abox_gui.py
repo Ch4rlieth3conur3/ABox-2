@@ -127,8 +127,9 @@ def open_box():
     try:
         return aw.UsbBox()
     except SystemExit:
-        raise SystemExit("Amazing Box not found. Plug it in (not attached to a virtual machine) and make sure the "
-                         "one-time setup was done: " + SETUP_HINT)
+        raise SystemExit("Amazing Box not found. Click the Diagnose button to see what the program can see. "
+                         "Plug it in (not attached to a virtual machine) and make sure the one-time setup was done: "
+                         + SETUP_HINT)
     except Exception as e:
         raise SystemExit(f"Cannot open the box: {e}. {SETUP_HINT}")
 
@@ -236,6 +237,7 @@ class App(tk.Tk):
         ttk.Button(row, text="Save image file...", command=self.save_image).pack(side="left", padx=6)
         ttk.Button(row, text="Back up card...", command=self.backup).pack(side="left")
         ttk.Button(row, text="Restore backup...", command=self.restore).pack(side="left", padx=6)
+        ttk.Button(row, text="Diagnose", command=self.diagnose).pack(side="left", padx=(0, 6))
         if sys.platform.startswith("win"):
             ttk.Button(row, text="USB driver setup", command=self.driver_setup).pack(side="left")
 
@@ -353,6 +355,11 @@ class App(tk.Tk):
         if p and dialog(self, "Restore", "This erases the card and writes the backup. Continue?",
                         ("Restore", "Cancel"), "ask") == "Restore":
             self.start(lambda q: job_restore(p, q))
+
+    def diagnose(self):
+        self.say("--- Diagnose ---")
+        self.say(aw.diagnose())
+        self.say("--- end ---")
 
     def driver_setup(self):
         base = os.path.dirname(sys.executable if getattr(sys, "frozen", False) else os.path.abspath(__file__))

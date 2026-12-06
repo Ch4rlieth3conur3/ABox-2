@@ -42,22 +42,72 @@ def header(cmd, slot_mask, length, addr):
 
 
 # ---------------------------------------------------------------- transports
+def _backend():
+    try:  # Windows: the libusb-package wheel bundles libusb-1.0.dll
+        import libusb_package
+        return libusb_package.get_libusb1_backend()
+    except Exception:
+        return None
+
+
+def diagnose():
+    """Plain-text report of what the USB stack can see; used when the box is not found."""
+    import platform
+    out = [f"Python {platform.python_version()} on {platform.platform()}"]
+    try:
+        import usb
+        import usb.core
+        out.append(f"pyusb {getattr(usb, '__version__', '?')}")
+    except Exception as e:
+        return "\n".join(out + [f"pyusb is not installed or cannot load: {e}"])
+    try:
+        import libusb_package
+        out.append(f"libusb-package {getattr(libusb_package, '__version__', 'installed')}, library: "
+                   f"{libusb_package.find_library('libusb-1.0') if hasattr(libusb_package, 'find_library') else '?'}")
+    except Exception as e:
+        out.append(f"libusb-package not available ({e})")
+    be = _backend()
+    out.append(f"libusb backend: {'loaded' if be else 'NOT loaded (pyusb will try its own search)'}")
+    try:
+        devs = list(usb.core.find(find_all=True, backend=be))
+    except Exception as e:
+        return "\n".join(out + [f"Cannot list USB devices: {type(e).__name__}: {e}"])
+    out.append(f"USB devices visible to this program: {len(devs)}")
+    target = None
+    for d in devs:
+        mark = ""
+        if (d.idVendor, d.idProduct) == (0x0DC0, 0x0012):
+            target, mark = d, "   <-- the Amazing Box"
+        out.append(f"  {d.idVendor:04x}:{d.idProduct:04x}{mark}")
+    if target is None:
+        out.append("The box (0dc0:0012) is NOT in the list. On Windows this almost always means the WinUSB driver is "
+                   "not attached to it: open Zadig, Options > List All Devices, select the entry with USB ID 0DC0 0012 "
+                   "(if you only see 'Unknown Device', that is it), choose WinUSB and press Install/Replace Driver, "
+                   "then replug. Also close the original Amazing Box software and check the cable/port.")
+    else:
+        try:
+            target.set_configuration()
+            out.append("The box was found and opened successfully.")
+        except Exception as e:
+            out.append(f"The box is visible but cannot be opened: {type(e).__name__}: {e}")
+            out.append("That means another driver (not WinUSB) is attached. Use Zadig to Replace Driver with WinUSB.")
+    return "\n".join(out)
+
+
 class UsbBox:
     def __init__(self):
         import usb.core
         import usb.util
         self.usb = usb.core
-        backend = None
-        try:  # Windows: the libusb-package wheel bundles libusb-1.0.dll
-            import libusb_package
-            backend = libusb_package.get_libusb1_backend()
-        except Exception:
-            pass
+        backend = _backend()
         self.dev = usb.core.find(idVendor=0x0DC0, idProduct=0x0012, backend=backend)
         if self.dev is None:
-            raise SystemExit("device not found (unplugged, not set up for USB access, or attached to a VM?)")
+            raise SystemExit("device not found (unplugged, driver not set up, or attached to a VM?). "
+                             "Use the Diagnose button for details.")
         try:
             self.dev.set_configuration()
+        except NotImplementedError:
+            raise SystemExit("the box is visible but its driver is not WinUSB. Use Zadig to Replace Driver with WinUSB.")
         except usb.core.USBError as e:
             if "access" in str(e).lower() or getattr(e, "errno", None) in (13, 5):
                 raise SystemExit("no permission to use the box (Linux: run install.sh; Windows: install the WinUSB "
@@ -257,8 +307,8 @@ def cmd_write(box, a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["verify", "write"])
-    ap.add_argument("--image", required=True)
+    ap.add_argument("command", choices=["verify", "write", "diagnose"])
+    ap.add_argument("--image")
     ap.add_argument("--slot", type=int, default=1, choices=[1, 2, 3, 4])
     ap.add_argument("--execute", action="store_true")
     ap.add_argument("--yes", action="store_true", help="skip the typed confirmation")
@@ -266,6 +316,11 @@ def main():
     ap.add_argument("--backup-dir", default=".")
     ap.add_argument("--simulate", metavar="CARD_FILE", help="use a software model of the box holding this card image")
     a = ap.parse_args()
+    if a.command == "diagnose":
+        print(diagnose())
+        return
+    if not a.image:
+        ap.error("--image is required")
     box = SimBox(open(a.simulate, "rb").read()) if a.simulate else UsbBox()
     sys.exit((cmd_verify if a.command == "verify" else cmd_write)(box, a))
 
