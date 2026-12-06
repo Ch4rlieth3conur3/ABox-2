@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35940669/README.md)
 # Amazing Box 2 for Linux and Windows
 
 Open-source tool for the **Amazing Box 2** embroidery card reader/writer that work without the original Windows driver. Pick `.PES` designs in a small window and write them to a Brother-compatible card (Baby Lock, Bernina Deco, Brother, Simplicity, Viking 1+, Rose 605 type cards). This is only because I dont have access to any other cards or the original drivers for the device, So I couldn't reverse engineer them. If you have a dump of the original disk containing the drivers, Please upload it to Archive.org. it would be a HUGE help in preserving this thing and machines that rely on its card. 
