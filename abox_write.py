@@ -45,11 +45,28 @@ def header(cmd, slot_mask, length, addr):
 class UsbBox:
     def __init__(self):
         import usb.core
+        import usb.util
         self.usb = usb.core
-        self.dev = usb.core.find(idVendor=0x0DC0, idProduct=0x0012)
+        backend = None
+        try:  # Windows: the libusb-package wheel bundles libusb-1.0.dll
+            import libusb_package
+            backend = libusb_package.get_libusb1_backend()
+        except Exception:
+            pass
+        self.dev = usb.core.find(idVendor=0x0DC0, idProduct=0x0012, backend=backend)
         if self.dev is None:
-            raise SystemExit("device not found (unplugged, or attached to the VM?)")
-        self.dev.set_configuration()
+            raise SystemExit("device not found (unplugged, not set up for USB access, or attached to a VM?)")
+        try:
+            self.dev.set_configuration()
+        except usb.core.USBError as e:
+            if "access" in str(e).lower() or getattr(e, "errno", None) in (13, 5):
+                raise SystemExit("no permission to use the box (Linux: run install.sh; Windows: install the WinUSB "
+                                 "driver with Zadig, see README_WINDOWS.txt)")
+            raise
+
+    def _is_timeout(self, e):
+        return isinstance(e, getattr(self.usb, "USBTimeoutError", ())) or getattr(e, "errno", None) in (110, 10060) \
+            or "timeout" in str(e).lower() or "timed out" in str(e).lower()
 
     def write(self, data, timeout=5000):
         self.dev.write(EP_OUT, data, timeout=timeout)
@@ -57,8 +74,10 @@ class UsbBox:
     def read(self, n, timeout=5000):
         try:
             return bytes(self.dev.read(EP_IN, n, timeout=timeout))
-        except self.usb.USBTimeoutError:
-            raise Timeout()
+        except self.usb.USBError as e:
+            if self._is_timeout(e):
+                raise Timeout()
+            raise
 
     def drain(self):
         while True:
