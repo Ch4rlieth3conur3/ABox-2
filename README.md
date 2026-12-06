@@ -5,8 +5,8 @@ Open-source tools for the **Amazing Box 2** embroidery card reader/writer that w
 Everything here was reverse-engineered from the vendor's `amazingboxii.exe` and from a card dump. It is **unofficial** and not affiliated with the maker of the box.
 
 > **Warning:** writing replaces *everything* on the card. The app saves a full backup first, but use a card you can afford to experiment with until you trust the result on your machine.
->
-> <img width="835" height="805" alt="image" src="https://github.com/user-attachments/assets/12dd8558-0fcf-4846-a3ef-24b455fc706a" />
+
+<img width="835" height="805" alt="image" src="https://github.com/user-attachments/assets/12dd8558-0fcf-4846-a3ef-24b455fc706a" />
 
 
 ## What works
