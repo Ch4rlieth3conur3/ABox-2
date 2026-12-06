@@ -73,7 +73,7 @@ python3 abox_build.py --self-test card_full.bin    # should print IDENTICAL
 python3 abox_write.py write --image new_card.bin   # dry run; add --execute to really write
 ```
 
-## How it works (short version)
+## How it works 
 
 * **Transport:** vendor-specific USB interface with two bulk endpoints (OUT `0x02`, IN `0x81`). The vendor program uses only plain read/write calls, so a userspace USB library is enough.
 * **Protocol:** 8-byte big-endian command header `[cmd, slot, len_hi, len_lo, addr(4)]`. `0x01` status, `0x02` read, `0x44` write (512-byte chunks), `0x45` erase.
